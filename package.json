@@ -7,25 +7,41 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "tsx --env-file=.env scripts/migrate.ts latest",
+    "db:migrate:up": "tsx --env-file=.env scripts/migrate.ts up",
+    "db:rollback": "tsx --env-file=.env scripts/migrate.ts down",
+    "db:reset": "tsx --env-file=.env scripts/migrate.ts reset",
+    "db:status": "tsx --env-file=.env scripts/migrate.ts status"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "better-sqlite3": "^13.2.0",
+    "kysely": "^0.29.10",
     "lucide-react": "^1.96.0",
+    "mysql2": "^3.27.0",
     "next": "16.5.3",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "tarn": "^3.1.2",
+    "tedious": "^20.6.0",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/tedious": "^4.0.14",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.17",
     "typescript": "^5"
   }
 }
