@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { ChatState } from "./types"
+import type { ChatState } from "./types"
 
 export const useChatStore = create<ChatState>()(
     persist(

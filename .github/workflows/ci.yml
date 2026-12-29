@@ -1,0 +1,64 @@
+name: Chatbot CI/CD
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: chatbot-2-0-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy chatbot and reconcile Nginx for chatbot.farvees.xyz
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          APP_DIR: ${{ secrets.DEPLOY_PATH }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$APP_DIR" != /home/ubuntu/apps/chatbot-2.0 ]]; then
+            echo "Unexpected DEPLOY_PATH for chatbot-2.0"
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "Skipping superseded commit"
+            exit 0
+          fi
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -f "$keys/key" "$keys/hosts"; rmdir "$keys"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" > "$keys/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$keys/hosts"
+          git archive HEAD | ssh -i "$keys/key" -p "$PORT" -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/hosts" \
+            "$DEPLOY_USER@$HOST" "set -eu
+              mkdir -p '$APP_DIR/releases'
+              cd '$APP_DIR/releases'
+              release=\$(mktemp -d '$GITHUB_SHA.XXXXXXXX')
+              cd \"\$release\"
+              tar -xf -
+              bash deploy/build.sh"
