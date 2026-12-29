@@ -13,7 +13,7 @@ npm ci --include=dev
 npm run build
 
 start_app() {
-  pm2 start npm --name "$app" --cwd "$1" -- start --hostname 127.0.0.1 --port "$port"
+  pm2 start "$1/node_modules/next/dist/bin/next" --name "$app" --cwd "$1" -- start --hostname 127.0.0.1 --port "$port"
 }
 
 previous=$(readlink "$root/current" || true)
