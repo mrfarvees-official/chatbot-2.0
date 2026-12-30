@@ -181,6 +181,21 @@ function createDbManager(cfg: ReturnType<typeof getDbConfig>): Kysely<Database> 
 
         // 6. Local Postgres (Default - URL or Discrete Fields)
         case 'postgres':
+            return new Kysely<Database>({
+                dialect: new PostgresDialect({
+                    pool: new PgPool({
+                        ...(cfg.url ? { connectionString: cfg.url } : {
+                            host: cfg.host,
+                            port: cfg.port ?? 5432,
+                            user: cfg.user,
+                            password: cfg.password,
+                            database: cfg.database,
+                        }),
+                        ...(cfg.ssl && { ssl: true }),
+                    }),
+                }),
+            });
+
         default:
             throw new Error(
                 `Unsupported database provider: ${cfg.provider}`
