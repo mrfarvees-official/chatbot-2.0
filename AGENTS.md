@@ -36,3 +36,25 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Admin authentication
+
+For `/admin/parent` and all nested routes, call `await requireParent()` from `@/features/auth/server/guards` in each page, Server Action, and route handler before accessing protected data. This guard calls `requireAuth()` and checks `isParent()`. Guests go to `/login` and signed-in nonmembers go to `/admin/dashboard`. Active parent staff and owners both qualify. Use a separate ownership check only when an action requires it.
+
+Wrap the async component that calls `requireAuth()` in a page-level `Suspense` boundary with an action-specific `AuthLoading` fallback so session checks can stream during navigation.
+
+Every `/admin/*` route requires authentication. Call `await requireAuth()` from `@/features/auth/server/guards` in each admin page before rendering protected content or fetching data. The guard redirects guests to `/login`. Also guard admin Server Actions and route handlers directly, since layouts can be reused across navigations.
+
+## Loading states
+
+Use the shared full-screen `AuthLoading` component for authentication actions, their redirects, and blocking admin navigation. Pass a short, accessible message describing the current action, such as “Logging you in…” or “Creating your account and workspace. Please be patient…”. Keep the underlying view covered until the destination is ready or the form can show an error.
+
+## DomInteraction
+
+Keep the tour library in `lib/` opt-in. Wait for an explicit integration request before mounting the provider, tagging app elements, or exposing actions to the chatbot. See [the complete cross-page tour](lib/DOM-GUIDE.md).
+
+- Use the shared `dom` from `@/lib/dom` or create a stable `DomInteraction(config)` instance. Mount `DOMProvider` from `@/lib/components/DOMProvider` once in a persistent client wrapper with the same controller.
+- Target stable `dom-hook-save=""`, `data-dom-hook="save"`, or `id="save"` hooks. For existing elements use `dom.tag(element, "save")` and return its cleanup from the owning effect.
+- Await each chain, e.g. `await dom.find("save").scroll().highlight().guide({ title: "Save", description: "Save your draft." }).click();`. After navigation, find a destination-specific hook. Share an AbortController across steps and abort on skip or cancellation.
+- Keep tours in client event handlers or effects. Map chatbot requests to approved, named tours and trusted destinations. Require user confirmation before consequential actions. Keep secrets and form values out of lifecycle logs.
+
