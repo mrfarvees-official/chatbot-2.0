@@ -22,9 +22,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
+      suppressHydrationWarning
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            const preference = localStorage.getItem("theme");
+            document.documentElement.classList.toggle("dark",
+              preference === "dark" || (!preference && matchMedia("(prefers-color-scheme: dark)").matches));
+          } catch {}
+        ` }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Header />
         {children}

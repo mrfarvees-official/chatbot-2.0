@@ -35,7 +35,6 @@ async function main() {
             command
         );
 
-        console.log("Migration completed successfully.");
     } finally {
         await db.destroy();
     }

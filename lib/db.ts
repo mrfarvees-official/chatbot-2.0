@@ -12,13 +12,8 @@ import SQLite from 'better-sqlite3';
 import * as Tedious from 'tedious';
 import * as Tarn from 'tarn';
 
-export interface Database {
-    users: {
-        id: number;
-        email: string;
-        name: string | null;
-    };
-}
+import type { Database } from '../db/database';
+export type { Database };
 
 const globalForDb = globalThis as unknown as {
     dbInstance: Kysely<Database> | undefined;
@@ -186,6 +181,21 @@ function createDbManager(cfg: ReturnType<typeof getDbConfig>): Kysely<Database> 
 
         // 6. Local Postgres (Default - URL or Discrete Fields)
         case 'postgres':
+            return new Kysely<Database>({
+                dialect: new PostgresDialect({
+                    pool: new PgPool({
+                        ...(cfg.url ? { connectionString: cfg.url } : {
+                            host: cfg.host,
+                            port: cfg.port ?? 5432,
+                            user: cfg.user,
+                            password: cfg.password,
+                            database: cfg.database,
+                        }),
+                        ...(cfg.ssl && { ssl: true }),
+                    }),
+                }),
+            });
+
         default:
             throw new Error(
                 `Unsupported database provider: ${cfg.provider}`

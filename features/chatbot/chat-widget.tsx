@@ -52,7 +52,7 @@ export default function ChatWidget() {
             {isOpen && (
                 <section
                     id="chat-window"
-                    className="flex h-125 max-h-[calc(100dvh-7rem)] w-90 max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+                    className="flex h-125 max-h-[calc(100dvh-7rem)] w-90 max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl"
                 >
 
                     {/* Header */}
@@ -105,11 +105,11 @@ export default function ChatWidget() {
                                         <Bot size={32} />
                                     </div>
 
-                                    <h3 className="font-semibold text-gray-800">
+                                    <h3 className="font-semibold text-gray-800 dark:text-slate-100">
                                         How can I help you?
                                     </h3>
 
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-gray-500 dark:text-slate-400">
                                         Start a conversation by sending a message.
                                     </p>
                                 </div>
@@ -121,7 +121,7 @@ export default function ChatWidget() {
                                     key={message.id}
                                     className={`min-w-0 max-w-[90%] wrap-break-word rounded-xl p-3 text-sm ${message.role === "user"
                                         ? "self-end bg-blue-600 text-white"
-                                        : "self-start bg-gray-100 text-gray-900"
+                                        : "self-start bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100"
                                         }`}
                                 >
                                     <div className="min-w-0 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-gray-900 [&_pre]:p-3 [&_pre]:text-white [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline [&_p+p]:mt-2">
@@ -146,7 +146,7 @@ export default function ChatWidget() {
 
                                     {/* Cancelled Generation */}
                                     {message.status === "cancelled" && (
-                                        <p className="mt-2 text-xs text-gray-500">
+                                        <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
                                             Generation interrupted
                                         </p>
                                     )}
@@ -159,7 +159,7 @@ export default function ChatWidget() {
                     </main>
 
                     {/* Footer */}
-                    <footer className="shrink-0 border-t border-gray-200 bg-white p-3">
+                    <footer className="shrink-0 border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3">
                         <form
                             onSubmit={handleSubmit}
                             className="flex w-full items-center gap-2"
@@ -170,7 +170,7 @@ export default function ChatWidget() {
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Ask anything..."
                                 aria-label="Chat message"
-                                className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-blue-500"
+                                className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-slate-600 px-3 py-2 text-sm text-gray-900 dark:text-slate-100 outline-none transition-colors placeholder:text-gray-400 focus:border-blue-500"
                             />
 
                             {isStreaming ? (
