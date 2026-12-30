@@ -38,7 +38,7 @@ function getDummyHash() {
 
 export const authService = {
 
-    async signup(input: SignupInput): Promise<void> {
+    async signup(input: SignupInput, onboarding: { plan: "free" | "trial"; token: string }): Promise<void> {
         const passwordHash = await hashPassword(
             input.password
         );
@@ -50,7 +50,7 @@ export const authService = {
             .execute(async trx => {
 
                 const userId = await createWorkspaceOwner(
-                    trx, input, passwordHash, randomBytes(16).toString("hex"), now, true,
+                    trx, input, passwordHash, randomBytes(16).toString("hex"), now, true, onboarding,
                 );
                 return createSession(trx, userId);
             });

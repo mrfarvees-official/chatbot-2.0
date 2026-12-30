@@ -1,3 +1,5 @@
+import { claimSignup, startPlan } from "@/features/parent/invites/signup";
+import { seedWorkspaceRoles } from "@/features/roles/seed";
 import type { Transaction } from "kysely";
 import type { Database } from "@/db/database";
 import { dbDialect } from "@/lib/db";
@@ -10,6 +12,7 @@ export async function createWorkspaceOwner(
     slug: string,
     now: Date | string,
     signedIn: boolean,
+    onboarding?: { plan: "free" | "trial"; token: string },
 ) {
     await trx
         .insertInto("users")
@@ -75,5 +78,10 @@ export async function createWorkspaceOwner(
         last_active_at: signedIn ? now : null,
     }).execute();
 
+    await seedWorkspaceRoles(trx, tenant.id, slug);
+    if (onboarding) {
+        if (onboarding.token) await claimSignup(trx, onboarding.token, input.email, tenant.id);
+        await startPlan(trx, tenant.id, onboarding.plan);
+    }
     return user.id;
 }

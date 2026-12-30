@@ -9,6 +9,7 @@ import { saveWorkspace } from "./customers/detail.service";
 import { saveCustomer } from "./customers/service";
 import { saveProfile } from "./billing-profiles/service";
 import { subscribe, changeSubscription } from "./subscriptions/service";
+import { signupInvite, revokeSignup } from "./invites/signup";
 import { invite, revokeInvite } from "./invites/service";
 
 type Result = { error?: string; saved?: boolean; token?: string };
@@ -21,10 +22,12 @@ export async function manage(_state: Result, form: FormData): Promise<Result> {
         switch (data.operation) {
             case "workspace": await saveWorkspace(data, user.id); break;
             case "plan": await savePlan(data); break;
-            case "customer": await saveCustomer(data); break;
+            case "customer": await saveCustomer(data, user.id); break;
             case "billing": await saveProfile(data); break;
             case "subscribe": await subscribe(data); break;
             case "status": await changeSubscription(data); break;
+            case "signupInvite": token = await signupInvite(data, user.id); break;
+            case "revokeSignup": await revokeSignup(data); break;
             case "invite": token = await invite(data, user.id); break;
             case "revoke": await revokeInvite(data, user.id); break;
             default: return { error: "Unknown operation." };

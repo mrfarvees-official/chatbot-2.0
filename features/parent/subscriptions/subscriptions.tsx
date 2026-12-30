@@ -4,19 +4,15 @@ import { listPrices, listSubscriptions } from "./service";
 
 export default async function Subscriptions() {
     const [rows, prices, customers] = await Promise.all([listSubscriptions(), listPrices(), customerOptions()]);
-    const options = prices.map(price => ({
-        value: String(price.id),
-        label: [price.name, price.currency, price.amount, price.billing_cycle.replace("_", " ")].join(" · "),
-    }));
     const hint = !customers.length ? "Add an active customer to start a subscription."
-        : !options.length ? "Activate a plan with a price before assigning a subscription." : undefined;
+        : !prices.length ? "Activate a plan with a price before assigning a subscription." : undefined;
     return <Records title="Subscriptions" description="Assign manual plans and manage their lifecycle."
         columns={["Customer", "Plan", "Rate", "Started", "Status"]}
         create={hint ? undefined : {
             label: "Start subscription", operation: "subscribe",
             note: "Starts immediately. Payments are handled manually.",
-            fields: [{ name: "tenant", label: "Customer", options: customers },
-                { name: "price", label: "Plan and price", options }],
+            fields: [{ name: "tenant", label: "Customer", endpoint: "/api/parent/customers" },
+                { name: "price", label: "Plan and price", endpoint: "/api/parent/prices" }],
         }} hint={hint} empty="No subscriptions have been assigned."
         rows={rows.map(row => {
             const actions: Command[] = [];

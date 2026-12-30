@@ -11,7 +11,7 @@ export default async function BillingProfiles() {
             values: profile ? { tenant: String(profile.tenant_id) } : {},
             note: profile?.customer,
             fields: [
-                ...profile ? [] : [{ name: "tenant", label: "Customer", options: available }],
+                ...profile ? [] : [{ name: "tenant", label: "Customer", endpoint: "/api/parent/customers?billing=available" }],
                 { name: "name", label: "Billing name", initial: profile?.billing_name },
                 { name: "email", label: "Billing email", type: "email", initial: profile?.billing_email },
                 { name: "telephone", label: "Telephone", optional: true, initial: profile?.billing_telephone ?? "" },

@@ -1,3 +1,4 @@
+import Upgrade from "./upgrade";
 import Link from "next/link";
 import { Building2, ArrowUpRight, Boxes } from "lucide-react";
 import { listWorkspaces, listApplications, workspaceSubscriptions } from "../server/workspaces.service";
@@ -28,8 +29,13 @@ export async function Dashboard({ user }: { user: { id: number; firstName: strin
                             <h3 className="break-words font-semibold">{tenant.name}</h3>
                             <p className="mt-1 break-all text-sm text-slate-500 dark:text-slate-400">{tenant.email} · {tenant.country_code}</p>
                             <p className="mt-4 border-t border-slate-200 pt-3 text-sm dark:border-slate-700">
-                                {plan ? plan.name + " · " + plan.status : "No subscription"}
+                                {plan ? plan.name : "No subscription"}
+                                {plan?.status === "trialing" && plan.trial_ends_at
+                                    ? " · Ends " + new Date(plan.trial_ends_at).toISOString().slice(0, 10) + " UTC"
+                                    : plan && " · " + plan.status}
                             </p>
+                            {Boolean(tenant.is_owner) && (!plan || ["signup-free", "signup-trial"].includes(plan.slug)) &&
+                                <Upgrade tenant={tenant.id} />}
                         </li>
                     );
                 })}

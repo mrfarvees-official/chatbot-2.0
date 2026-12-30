@@ -1,3 +1,4 @@
+import { seedAllRoles } from "../features/roles/seed";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { db, dbDialect } from "../lib/db";
@@ -13,6 +14,11 @@ const seedSchema = signupSchema.safeExtend({
 });
 
 async function seed() {
+    if (process.argv[2] === "--roles") {
+        await seedAllRoles();
+        console.log("Seeded workspace roles.");
+        return;
+    }
     const [email, countryCode, tenantName = "Parent Organization"] = process.argv.slice(2);
     const password = process.env.SEED_PASSWORD ?? randomBytes(24).toString("base64url");
     const result = seedSchema.safeParse({
@@ -37,7 +43,8 @@ async function seed() {
         if (owner.length !== 1 || owner[0].email !== input.email) {
             throw new Error("The parent organization already exists with a different ownership setup.");
         }
-        console.log("Parent organization and owner already exist. No changes made.");
+        await seedAllRoles();
+        console.log("Existing parent verified and workspace roles seeded.");
         return;
     }
 
@@ -52,6 +59,7 @@ async function seed() {
         if (existing) throw new Error("This email already belongs to an account. Choose an unused email.");
         await createWorkspaceOwner(trx, input, hash, slug, now, false);
     });
+    await seedAllRoles();
     console.log("Created parent organization. Owner:", input.email);
     if (!process.env.SEED_PASSWORD) console.log("Save this generated password now:", password);
 }

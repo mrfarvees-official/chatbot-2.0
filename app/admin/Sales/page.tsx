@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requireAuth, isParent } from "@/features/auth/server/guards";
-import AuthLoading from "@/features/auth/components/auth-loading";
+import { SectionLoading } from "@/features/auth/components/auth-loading";
 import { Sales } from "@/features/workspaces/components/sales";
 
 async function SalesContent() {
@@ -11,5 +11,5 @@ async function SalesContent() {
 }
 
 export default function SalesPage() {
-    return <Suspense fallback={<AuthLoading message="Loading your sales workspaces…" />}><SalesContent /></Suspense>;
+    return <Suspense fallback={<SectionLoading message="Loading your sales workspaces…" />}><SalesContent /></Suspense>;
 }

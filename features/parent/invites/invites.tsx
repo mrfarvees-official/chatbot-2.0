@@ -1,30 +1,25 @@
 import Records from "../shared/records";
-import { listInvites, listInviteRoles } from "./service";
+import { signupInvites } from "./signup";
+import { listInvites } from "./service";
 
 export default async function Invites() {
-    const [rows, roles] = await Promise.all([listInvites(), listInviteRoles()]);
-    return <Records title="Invites" description="Share a private invitation with a customer workspace member."
+    const [rows, links] = await Promise.all([listInvites(), signupInvites()]);
+    return <Records title="Invites" description="Invite a new customer to register as Tenant Owner."
         columns={["Email", "Customer", "Role", "Expires", "Status"]}
-        create={roles.length ? {
-            operation: "invite", label: "Create invite",
-            note: "A new link replaces any pending invite for this address in the same workspace.",
-            fields: [
-                { name: "role", label: "Customer and role", options: roles.map(role => ({
-                    value: String(role.id), label: [role.customer, role.email, role.name].join(" · "),
-                })) },
-                { name: "email", label: "Recipient email", type: "email" },
-            ],
-        } : undefined}
-        hint={!roles.length ? "Invites require an active customer with an existing tenant role." : undefined}
+        create={{
+            operation: "signupInvite", label: "Invite customer",
+            note: "The recipient enters their organization details and chooses Free or a seven-day trial at signup.",
+            fields: [{ name: "email", label: "Tenant owner email", type: "email" }],
+        }}
         empty="No invitations yet."
-        rows={rows.map(row => {
+        rows={[...links, ...rows.map(row => {
             const expiry = new Date(row.expires_at);
             const status = row.status;
             return {
-                key: String(row.id), status,
+                key: "member-" + row.id, status,
                 cells: [row.email, row.customer, row.role, expiry.toISOString().slice(0, 10), status],
-                actions: status === "pending" ? [{ label: "Revoke invite", operation: "revoke",
+                actions: status === "pending" ? [{ label: "Revoke invite", operation: "revoke" as const,
                     values: { id: String(row.id) }, note: "Revoke the invitation for " + row.email + "?" }] : [],
             };
-        })} />;
+        })]} />;
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { settleTrials } from "@/features/parent/subscriptions/service";
 import { db } from "@/lib/db";
 import { PARENT_TENANT_SLUG } from "@/lib/tenant";
 
@@ -24,10 +25,11 @@ export function listApplications(userId: number) {
         .orderBy("t.name").orderBy("a.name").execute();
 }
 
-export function workspaceSubscriptions(userId: number) {
+export async function workspaceSubscriptions(userId: number) {
+    await settleTrials(userId);
     return memberships(userId).innerJoin("tenant_subscriptions as s", "s.tenant_id", "t.id")
         .innerJoin("plans as p", "p.id", "s.plan_id")
-        .select(["t.id", "p.name", "s.status"])
+        .select(["t.id", "p.name", "s.status", "s.trial_ends_at", "p.slug"])
         .where("s.status", "not in", ["expired", "cancelled"])
         .orderBy("s.id", "desc").execute();
 }

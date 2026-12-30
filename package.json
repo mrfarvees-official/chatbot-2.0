@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "db:seed": "tsx --conditions=react-server --env-file=.env scripts/seed.ts",
+    "db:seed:roles": "tsx --conditions=react-server --env-file=.env scripts/seed.ts --roles",
     "test": "node --test tests/chatbot.test.mjs tests/registration.test.mjs && node --conditions=react-server --import tsx --test tests/parent.test.mjs",
     "dev": "next dev",
     "build": "next build",
