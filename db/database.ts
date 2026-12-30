@@ -1,3 +1,5 @@
+import type { Generated } from "kysely";
+import type { Timestamp, NullableTimestamp } from "./types/common";
 import type {
     TenantTable,
     UsersTable,
@@ -53,6 +55,16 @@ export interface Database {
     tenant_memberships: TenantMembershipsTable;
     tenant_membership_roles: TenantMembershipRolesTable;
     tenant_invitations: TenantInvitationsTable;
+    customer_invitations: {
+        id: Generated<number>;
+        email: string;
+        token_hash: string;
+        invited_by: number;
+        expires_at: Timestamp;
+        accepted_at: NullableTimestamp;
+        revoked_at: NullableTimestamp;
+        tenant_id: number | null;
+    };
 
     // Policy-based authorization
     authz_actions: AuthzActionsTable;

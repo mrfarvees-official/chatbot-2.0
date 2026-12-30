@@ -8,7 +8,7 @@ export async function parentSummary() {
         .where("deleted_at", "is", null).executeTakeFirstOrThrow();
     const [clients, plans, subscriptions, members] = await Promise.all([
         customers().where("status", "=", "active").select(eb => eb.fn.countAll().as("count")).executeTakeFirstOrThrow(),
-        db.selectFrom("plans").where("deleted_at", "is", null).where("status", "=", "active")
+        db.selectFrom("plans").where("slug", "not in", ["signup-free", "signup-trial"]).where("deleted_at", "is", null).where("status", "=", "active")
             .select(eb => eb.fn.countAll().as("count")).executeTakeFirstOrThrow(),
         db.selectFrom("tenant_subscriptions").where("tenant_id", "in", customers().select("id"))
             .where("status", "=", "active").select(eb => eb.fn.countAll().as("count")).executeTakeFirstOrThrow(),

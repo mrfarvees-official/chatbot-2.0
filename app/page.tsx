@@ -1,10 +1,3 @@
-import Home from '@/features/home/home'
-import React from 'react'
+import Home from "@/features/home/home";
 
-export default function RootPage() {
-  return (
-    <div className=''>
-      <Home />
-    </div>
-  )
-}
+export default Home;

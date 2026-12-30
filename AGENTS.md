@@ -1,3 +1,10 @@
+## Work efficiently
+
+- Keep replies and progress updates concise. Lead with the result.
+- Use the conversation and known project context first. Call tools only to resolve a specific uncertainty, make a change, or verify the result.
+- Batch independent checks, limit output to relevant lines, and avoid repeated reads or speculative commands.
+- Choose focused verification appropriate to the change. Run broader checks when shared behavior or project requirements call for them.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -58,3 +65,8 @@ Keep the tour library in `lib/` opt-in. Wait for an explicit integration request
 - Await each chain, e.g. `await dom.find("save").scroll().highlight().guide({ title: "Save", description: "Save your draft." }).click();`. After navigation, find a destination-specific hook. Share an AbortController across steps and abort on skip or cancellation.
 - Keep tours in client event handlers or effects. Map chatbot requests to approved, named tours and trusted destinations. Require user confirmation before consequential actions. Keep secrets and form values out of lifecycle logs.
 
+## Searchable dropdowns
+
+- Use `SearchSelect` from `@/features/shared/search-select` for every dropdown, including filters and registration. Keep small fixed choices searchable locally with `options`.
+- For dynamic choices, use a dedicated GET route per resource. Accept `q` and return an array of `{ value: string, label: string }` via `optionResults`. Guard parent routes with `requireParent()` and workspace routes with `requireAuth()` plus a workspace authorization check.
+- Reset dependent selections when their parent changes. Recheck workspace, selected IDs and active status on submission. Invite new customers by email through signup. Create their workspace and Tenant Owner membership only at registration. Existing customer contact invitations use the saved email on the server.

@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import SearchSelect from "@/features/shared/search-select";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { z } from "zod";
-import { signupAction } from "../actions";
+import { invitedEmail, signupAction } from "../actions";
 import AuthLoading from "./auth-loading";
 import { signupSchema, type SignupInput } from "../schema";
 import type { AuthActionState } from "../types";
@@ -47,6 +48,7 @@ const steps: { title: string; fields: Input[] }[] = [
             { name: "passwordConfirmation", label: "Confirm password", type: "password", autoComplete: "new-password" },
         ],
     },
+    { title: "Plan", fields: [] },
 ];
 
 type Errors = NonNullable<AuthActionState["fields"]>;
@@ -60,9 +62,20 @@ function validate(data: FormData) {
     return result.success ? {} : z.flattenError(result.error).fieldErrors;
 }
 
-export default function RegistrationForm({ countries }: {
-    countries: { code: string; name: string }[];
-}) {
+export default function RegistrationForm({ initialPlan = "free" }: { initialPlan?: "free" | "trial" }) {
+    const [invitation, setInvitation] = useState<{ token: string; email: string | null }>();
+    useEffect(() => {
+        let active = true;
+        const token = window.location.hash.slice(1);
+        if (!token) return;
+        invitedEmail(token).then(email => {
+            if (active) setInvitation({ token, email });
+        }).catch(() => {
+            if (active) setInvitation({ token, email: null });
+        });
+        return () => { active = false; };
+    }, []);
+    const [plan, setPlan] = useState(initialPlan);
     const form = useRef<HTMLFormElement>(null);
     const [step, setStep] = useState(0);
     const [errors, setErrors] = useState<Errors>({});
@@ -70,10 +83,10 @@ export default function RegistrationForm({ countries }: {
     const [pending, startTransition] = useTransition();
     const last = step === steps.length - 1;
 
-    function showStep(index: number, field = steps[index].fields[0].name) {
+    function showStep(index: number, field = steps[index].fields[0]?.name ?? "plan-" + plan) {
         setStep(index);
         requestAnimationFrame(() => {
-            const input = form.current?.elements.namedItem(field);
+            const input = form.current?.querySelector("#" + field);
             if (input instanceof HTMLElement) input.focus();
         });
     }
@@ -98,6 +111,8 @@ export default function RegistrationForm({ countries }: {
         }
 
         startTransition(async () => {
+            data.set("plan", plan);
+            data.set("signupToken", invitation?.token ?? window.location.hash.slice(1));
             const result = await signupAction({}, data);
             const fields = result.fields ?? {};
             setErrors(fields);
@@ -123,12 +138,17 @@ export default function RegistrationForm({ countries }: {
         });
     }
 
+    if (invitation && !invitation.email) {
+        return <p role="alert">This signup link is unavailable. Ask the sender for a new invitation.</p>;
+    }
+
     return (
         <form ref={form} method="post" noValidate className="space-y-5" onSubmit={event => {
             event.preventDefault();
             if (!pending) navigate(step + 1, new FormData(event.currentTarget));
         }}>
             {pending && <AuthLoading message="Creating your account and workspace. Please be patient…" />}
+            {invitation && <p className="text-sm">Tenant Owner invitation for <strong>{invitation.email}</strong></p>}
             <nav aria-label="Registration steps" className="flex border-b border-slate-200 dark:border-slate-700">
                 {steps.map(({ title }, index) => (
                     <button key={title} type="button" disabled={pending}
@@ -143,9 +163,23 @@ export default function RegistrationForm({ countries }: {
                     </button>
                 ))}
             </nav>
+            {last && <fieldset disabled={pending} className="space-y-2">
+                <legend className="mb-2 text-sm font-semibold">Choose your starting plan</legend>
+                {(["free", "trial"] as const).map(option => (
+                    <label key={option} className="flex cursor-pointer items-start gap-3 rounded-xl border p-3 has-checked:border-emerald-600 has-checked:bg-emerald-50 dark:has-checked:bg-emerald-950">
+                        <input type="radio" id={"plan-" + option} name="startingPlan" className="mt-1 accent-emerald-700"
+                            checked={plan === option} onChange={() => setPlan(option)} />
+                        <span className="text-sm">
+                            <strong>{option === "free" ? "Free" : "7-day trial"}</strong>
+                            <span className="block">{option === "free" ? "Stay on Free until you upgrade." :
+                                "Starts at signup. Returns to Free after seven days unless you upgrade. No automatic charge."}</span>
+                        </span>
+                    </label>
+                ))}
+            </fieldset>}
 
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            {steps.map(({ title, fields }, index) => (
+            {steps.slice(0, -1).map(({ title, fields }, index) => (
                 <fieldset key={title} hidden={index !== step} disabled={pending} className="space-y-4">
                     <legend className="sr-only">{title}</legend>
                     {index === 1 && <p className="text-sm">You’ll be the owner of this new workspace.</p>}
@@ -168,12 +202,11 @@ export default function RegistrationForm({ countries }: {
                                     {label} {optional && <span className="font-normal text-slate-500">(optional)</span>}
                                 </label>
                                 {name === "countryCode" ? (
-                                    <select {...props} defaultValue="">
-                                        <option value="">Select country or region</option>
-                                        {countries.map(country => (
-                                            <option key={country.code} value={country.code}>{country.name}</option>
-                                        ))}
-                                    </select>
+                                    <SearchSelect name={name} label={label} className={props.className} required
+                                        endpoint="/api/countries" invalid={Boolean(message)} describedBy={props["aria-describedby"]}
+                                        onBlur={props.onBlur} onSelect={props.onChange} />
+                                ) : name === "email" && invitation ? (
+                                    <input {...props} type="email" readOnly value={invitation.email ?? ""} />
                                 ) : <input {...props} type={type ?? "text"} />}
                                 {(message || hint) && (
                                     <p id={name + "-note"} aria-live="polite"

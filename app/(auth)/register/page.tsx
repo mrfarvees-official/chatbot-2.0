@@ -1,12 +1,10 @@
+import { Suspense } from "react";
+import AuthLoading from "@/features/auth/components/auth-loading";
 import RegistrationForm from "@/features/auth/components/registration-form";
-import { countryCodes } from "@/features/auth/schema";
+type Props = { searchParams: Promise<{ plan?: string }> };
 
-// Browser and server ICU versions can use different names for the same region.
-const regions = new Intl.DisplayNames(["en"], { type: "region" });
-const countries = countryCodes.map(code => ({ code, name: regions.of(code) ?? code }))
-    .sort((a, b) => a.name.localeCompare(b.name, "en"));
-
-export default function SignupPage() {
+async function Signup({ searchParams }: Props) {
+    const { plan } = await searchParams;
     return (
         <div className="space-y-6">
 
@@ -14,8 +12,16 @@ export default function SignupPage() {
                 Create an account
             </h1>
 
-            <RegistrationForm countries={countries} />
+            <RegistrationForm initialPlan={plan === "trial" ? "trial" : "free"} />
 
         </div>
+    );
+}
+
+export default function SignupPage(props: Props) {
+    return (
+        <Suspense fallback={<AuthLoading message="Loading signup…" />}>
+            <Signup {...props} />
+        </Suspense>
     );
 }

@@ -1,5 +1,4 @@
 import type {
-    Generated,
     Selectable,
     Insertable,
     Updateable,
@@ -8,6 +7,7 @@ import type {
 import type {
     ID,
     GeneratedID,
+    GeneratedBoolean,
     AuditableColumns,
 } from "../types/common";
 
@@ -28,11 +28,12 @@ export interface RolesTable
     description: string | null;
 
     scope: RoleScope;
+    scope_id: ID;
 
-    is_system: Generated<boolean>;
-    is_protected: Generated<boolean>;
-    is_default: Generated<boolean>;
-    is_active: Generated<boolean>;
+    is_system: GeneratedBoolean;
+    is_protected: GeneratedBoolean;
+    is_default: GeneratedBoolean;
+    is_active: GeneratedBoolean;
 }
 
 export type Role = Selectable<RolesTable>;

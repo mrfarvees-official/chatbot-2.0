@@ -8,7 +8,7 @@ import Invites from "@/features/parent/invites/invites";
 
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import AuthLoading from "@/features/auth/components/auth-loading";
+import { SectionLoading } from "@/features/auth/components/auth-loading";
 import { requireParent } from "@/features/auth/server/guards";
 
 type Props = Pick<PageProps<"/admin/parent/[[...section]]">, "params">;
@@ -33,7 +33,7 @@ async function ParentSection({ params }: Props) {
 
 export default function ParentPage({ params }: Props) {
     return (
-        <Suspense fallback={<AuthLoading message="Loading parent organization…" />}>
+        <Suspense fallback={<SectionLoading message="Loading parent organization…" />}>
             <ParentSection params={params} />
         </Suspense>
     );

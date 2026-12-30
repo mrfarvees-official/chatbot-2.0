@@ -1,5 +1,7 @@
 "use server";
 
+import { signupAddress } from "@/features/parent/invites/signup";
+import { ManagementError } from "@/features/parent/shared/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -55,6 +57,11 @@ export async function loginAction(
     redirect("/admin/dashboard");
 }
 
+export async function invitedEmail(token: string) {
+    await requireGuest();
+    return signupAddress(token);
+}
+
 export async function signupAction(
     _state: AuthActionState,
     formData: FormData,
@@ -85,8 +92,11 @@ export async function signupAction(
     }
 
     try {
-        await authService.signup(result.data);
-    } catch {
+        const plan = formData.get("plan");
+        if (plan !== "free" && plan !== "trial") return { error: "Choose Free or the seven-day trial." };
+        await authService.signup(result.data, { plan, token: String(formData.get("signupToken") ?? "") });
+    } catch (error) {
+        if (error instanceof ManagementError) return { error: error.message };
         return {
             error: "Unable to create an account with these details.",
         };

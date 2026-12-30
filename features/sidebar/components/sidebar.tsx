@@ -14,9 +14,12 @@ import {
 } from "lucide-react";
 import { MenuItem, NavItem } from "../types";
 
+const userManagement: MenuItem = { name: "User Management", url: "/admin/user-management", icon: Users };
+
 const tenantMenus: MenuItem[] = [
     { name: "All applications", url: "/admin/all", icon: LayoutGrid },
     { name: "Sales", url: "/admin/Sales", icon: LayoutDashboard },
+    userManagement,
 ];
 
 const parentMenus: MenuItem[] = [
@@ -25,7 +28,8 @@ const parentMenus: MenuItem[] = [
     { name: "Subscriptions", url: "/admin/parent/subscriptions", icon: Repeat },
     { name: "Billing Profiles", url: "/admin/parent/billing-profiles", icon: CreditCard },
     { name: "Customers", url: "/admin/parent/customers", icon: Users },
-    { name: "Invites", url: "/admin/parent/invites", icon: Mail},
+    { name: "Invites", url: "/admin/parent/invites", icon: Mail },
+    userManagement,
 ]
 
 function Menu({ name, url, icon: Icon, isSelected, onSelect }: NavItem) {
@@ -70,7 +74,7 @@ export default function Sidebar({ parent }: { parent: boolean }) {
         <aside className="shrink-0 p-2 sm:min-w-56 border-r border-gray-200 dark:border-slate-700 shadow-sm">
             <p className="hidden px-4 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:block">{parent ? "Parent organization" : "My workspaces"}</p>
             <ul className="space-y-1">
-                {(parent ? parentMenus : tenantMenus ).map(item => (
+                {(parent ? parentMenus : tenantMenus).map(item => (
                     <Menu
                         key={item.url}
                         {...item}

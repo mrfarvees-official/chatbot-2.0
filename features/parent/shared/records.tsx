@@ -1,8 +1,10 @@
 "use client";
+import SearchSelect from "@/features/shared/search-select";
 import Link from "next/link";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
+import { manageWorkspaceAccess } from "@/features/roles/actions";
 import { manage } from "../actions";
 import AuthLoading from "@/features/auth/components/auth-loading";
 
@@ -11,6 +13,8 @@ export type Field = {
     label: string;
     type?: "email" | "number" | "textarea";
     optional?: boolean;
+    endpoint?: string;
+    dependsOn?: string;
     options?: { label: string; value: string }[];
     initial?: string;
     hint?: string;
@@ -18,7 +22,7 @@ export type Field = {
 
 export type Command = {
     label: string;
-    operation: "plan" | "workspace" | "customer" | "billing" | "invite" | "subscribe" | "revoke" | "status";
+    operation: "signupInvite" | "revokeSignup" | "inviteUser" | "membership" | "role" | "plan" | "workspace" | "customer" | "billing" | "invite" | "subscribe" | "revoke" | "status";
     values?: Record<string, string>;
     fields?: Field[];
     note?: string;
@@ -36,8 +40,10 @@ const control = "min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 t
 const primary = "flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60";
 
 function Editor({ command, close }: { command: Command; close: () => void }) {
+    const [choices, setChoices] = useState<Record<string, string>>({});
     const dialog = useRef<HTMLDialogElement>(null);
-    const [result, action, pending] = useActionState(manage, {});
+    const workspaceAction = ["role", "membership", "inviteUser"].includes(command.operation);
+    const [result, action, pending] = useActionState(workspaceAction ? manageWorkspaceAccess : manage, {});
     useEffect(() => {
         const element = dialog.current!;
         element.showModal();
@@ -59,7 +65,7 @@ function Editor({ command, close }: { command: Command; close: () => void }) {
                 <div className="space-y-3 text-sm">
                     <p>Share this private link with the recipient. It expires in seven days and is shown once.</p>
                     <input readOnly aria-label="Invitation link" className={control + " w-full"}
-                        onFocus={event => event.target.select()} value={location.origin + "/invite#" + result.token} />
+                        onFocus={event => event.target.select()} value={location.origin + (command.operation === "signupInvite" ? "/register#" : "/invite#") + result.token} />
                     <button className={primary} onClick={close}>Done</button>
                 </div>
             ) : (
@@ -70,22 +76,24 @@ function Editor({ command, close }: { command: Command; close: () => void }) {
                         <input key={key} type="hidden" name={key} value={value} />
                     ))}
                     {command.fields?.map(field => {
+                        const parent = field.dependsOn ? choices[field.dependsOn] : undefined;
                         const attributes = {
                             name: field.name, required: !field.optional, defaultValue: field.initial ?? "",
                             className: control + " block w-full font-normal",
                         };
                         return (
-                            <label key={field.name} className="block space-y-1 text-sm font-medium">
-                                <span>{field.label}{field.optional && " (optional)"}</span>
-                                {field.options ? (
-                                    <select {...attributes}>
-                                        <option value="">Select {field.label.toLowerCase()}</option>
-                                        {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                    </select>
-                                ) : field.type === "textarea" ? <textarea {...attributes} /> :
-                                    <input {...attributes} type={field.type ?? "text"} min={field.type === "number" ? 0 : undefined} step="0.0001" />}
+                            <div key={field.name} className="block space-y-1 text-sm font-medium">
+                                <label htmlFor={field.name}>{field.label}{field.optional && " (optional)"}</label>
+                                {field.options || field.endpoint ? (
+                                    <SearchSelect key={parent} name={field.name} label={field.label} required={!field.optional}
+                                        className={attributes.className} initial={field.initial} options={field.options}
+                                        disabled={Boolean(field.dependsOn && !parent)}
+                                        endpoint={parent ? field.endpoint + "?tenant=" + encodeURIComponent(parent) : field.endpoint}
+                                        onSelect={value => setChoices(previous => ({ ...previous, [field.name]: value }))} />
+                                ) : field.type === "textarea" ? <textarea id={field.name} {...attributes} /> :
+                                    <input id={field.name} {...attributes} type={field.type ?? "text"} min={field.type === "number" ? 0 : undefined} step="0.0001" />}
                                 {field.hint && <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{field.hint}</span>}
-                            </label>
+                            </div>
                         );
                     })}
                     {result.error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{result.error}</p>}
@@ -123,7 +131,7 @@ export default function Records({ title, description, columns, rows, create, emp
                 {create && <button onClick={() => setEditor(create)} className={primary}><Plus size={16} />{create.label}</button>}
             </div>
             {hint && <p className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-200">{hint}</p>}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-wrap items-center gap-3 p-4">
                     <label className="relative flex min-w-0 flex-1 items-center">
                         <Search aria-hidden size={16} className="absolute left-3 text-slate-400" />
@@ -131,11 +139,9 @@ export default function Records({ title, description, columns, rows, create, emp
                             aria-label={"Search " + title} placeholder={"Search " + title.toLowerCase()}
                             value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
                     </label>
-                    {statuses.length > 0 && <select aria-label="Filter by status" className={control}
-                        value={filter} onChange={event => { setFilter(event.target.value); setPage(0); }}>
-                        <option value="">All statuses</option>
-                        {statuses.map(status => <option key={status}>{status}</option>)}
-                    </select>}
+                    {statuses.length > 0 && <SearchSelect label="Filter by status" name="statusFilter" className={control + " w-44"}
+                        placeholder="All statuses" onSelect={value => { setFilter(value); setPage(0); }}
+                        options={[{ label: "All statuses", value: "" }, ...statuses.map(value => ({ label: value, value }))]} />}
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full whitespace-nowrap text-left text-sm">

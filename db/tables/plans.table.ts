@@ -7,6 +7,7 @@ import type {
 
 import type {
     GeneratedID,
+    GeneratedBoolean,
     AuditableColumns,
     GeneratedJsonColumn,
     JsonObject,
@@ -33,7 +34,8 @@ export interface PlansTable extends AuditableColumns {
 
     metadata: GeneratedJsonColumn<JsonObject>;
 
-    is_public: Generated<boolean>;
+    is_public: GeneratedBoolean;
+    is_listed: GeneratedBoolean;
     is_default: Generated<boolean>;
 
     sort_order: Generated<number>;

@@ -1,5 +1,4 @@
 import type {
-    Generated,
     Selectable,
     Insertable,
     Updateable,
@@ -8,6 +7,7 @@ import type {
 import type {
     ID,
     GeneratedID,
+    GeneratedBoolean,
     TimestampColumns,
     NullableTimestamp,
 } from "../types/common";
@@ -17,6 +17,7 @@ export interface TenantMembershipRolesTable
 
     id: GeneratedID;
 
+    tenant_id: ID;
     membership_id: ID;
     role_id: ID;
 
@@ -25,7 +26,7 @@ export interface TenantMembershipRolesTable
     assigned_at: NullableTimestamp;
     expires_at: NullableTimestamp;
 
-    is_active: Generated<boolean>;
+    is_active: GeneratedBoolean;
 
     revoked_at: NullableTimestamp;
     revoked_by: ID | null;
