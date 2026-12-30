@@ -8,6 +8,7 @@ import type {
 import type {
     ID,
     GeneratedID,
+    GeneratedBoolean,
     AuditableColumns,
     NullableTimestamp,
 } from "../types/common";
@@ -24,7 +25,7 @@ export interface TenantMembershipsTable
     tenant_id: ID;
     user_id: ID;
 
-    is_owner: Generated<boolean>;
+    is_owner: GeneratedBoolean;
 
     status: Generated<MembershipStatus>;
 

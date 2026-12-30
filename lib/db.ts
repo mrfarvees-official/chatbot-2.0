@@ -12,13 +12,8 @@ import SQLite from 'better-sqlite3';
 import * as Tedious from 'tedious';
 import * as Tarn from 'tarn';
 
-export interface Database {
-    users: {
-        id: number;
-        email: string;
-        name: string | null;
-    };
-}
+import type { Database } from '../db/database';
+export type { Database };
 
 const globalForDb = globalThis as unknown as {
     dbInstance: Kysely<Database> | undefined;

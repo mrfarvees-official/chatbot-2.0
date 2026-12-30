@@ -19,4 +19,5 @@ export * from "./application-allowed-origins.table";
 export * from "./tenant-api-clients.table";
 export * from "./tenant-api-secrets.table";
 export * from "./tenant-audit-logs.table";
+export * from "./user-sessions.table";
 export * from "./authorization";

@@ -2,6 +2,7 @@ import type {
     TenantTable,
     UsersTable,
     RolesTable,
+    UserSessionsTable,
 
     TenantMembershipsTable,
     TenantMembershipRolesTable,
@@ -44,6 +45,8 @@ export interface Database {
     // Identity
     tenants: TenantTable;
     users: UsersTable;
+    user_sessions: UserSessionsTable;
+    
 
     // Subject grouping
     roles: RolesTable;
