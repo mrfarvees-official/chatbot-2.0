@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/chatbot.test.mjs",
+    "db:seed": "tsx --conditions=react-server --env-file=.env scripts/seed.ts",
+    "test": "node --test tests/chatbot.test.mjs tests/registration.test.mjs && node --conditions=react-server --import tsx --test tests/parent.test.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -16,9 +17,12 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "argon2": "^0.45.3",
     "better-sqlite3": "^13.2.0",
+    "jose": "^6.3.1",
     "kysely": "^0.29.10",
     "lucide-react": "^1.96.0",
+    "motion": "^15.0.4",
     "mysql2": "^3.27.0",
     "next": "16.5.3",
     "pg": "^8.23.1",
@@ -26,8 +30,10 @@
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
     "tarn": "^3.1.2",
     "tedious": "^20.6.0",
+    "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
